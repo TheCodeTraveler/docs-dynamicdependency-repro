@@ -25,11 +25,11 @@ CI fails a leg if its publish fails, its warning expectation differs, or the app
 
 ## Versions
 
-.NET SDK 11.0.100, `net11.0`, `TrimMode=full`, linux-x64 on `ubuntu-latest`; ILLink legs and NativeAOT (`PublishAot=true`) legs.
+.NET SDK 11.0.100, `net11.0`, `TrimMode=full`, linux-x64 on `ubuntu-latest` (the proving run used `ubuntu-26.04` 20261129.15.1); ILLink legs and NativeAOT (`PublishAot=true`) legs.
 
-CI: (run link added after the first run)
+CI: [proving run](https://github.com/TheCodeTraveler/docs-dynamicdependency-repro/actions/runs/47292371547)
 
-Upstream issue: (to be filed)
+Upstream issue: dotnet/dotnet-api-docs#13413
 
 ## Root cause
 
