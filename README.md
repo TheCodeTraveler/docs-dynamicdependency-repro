@@ -40,4 +40,4 @@ Upstream issue: (to be filed)
 
 ## Recommended fix
 
-Docs only. In `DynamicDependencyAttribute.xml`, say `typeName` and `memberSignature` use the documentation-comment ID format without the `T:` prefix, that nested types use `.` (for example `Namespace.Outer.Inner`), and link the guide. ILLink should not accept `+`.
+Docs only. In `DynamicDependencyAttribute.xml`, say `typeName` and `memberSignature` use the documentation-comment ID format without the `T:` prefix, that nested types use `.` (for example `Namespace.Outer.Inner`), and link the guide. No tool change is needed: doc IDs never use `+`, and ILLink and ILC already flag it with `IL2036`.
