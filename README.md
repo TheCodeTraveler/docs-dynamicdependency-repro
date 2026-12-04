@@ -8,7 +8,7 @@ The API docs for `DynamicDependencyAttribute` call `typeName` "the full name of 
 ./run.sh
 ```
 
-Needs .NET SDK 11.0.100 (pinned in `global.json`). Prints `MARKER: REPRO_OK` only when both legs match.
+Needs .NET SDK 11.0.100 (pinned in `global.json`). Prints `MARKER: REPRO_OK` only when all four legs match. The NativeAOT legs need `clang` and `zlib1g-dev` on Linux.
 
 ## Observed vs expected
 
@@ -16,14 +16,16 @@ Needs .NET SDK 11.0.100 (pinned in `global.json`). Prints `MARKER: REPRO_OK` onl
 |---|---|---|---|
 | bug-plus | `ReproLib.Outer+Inner` | `warning IL2036 ... Unresolved type 'ReproLib.Outer+Inner'`; app prints `Inner was trimmed` | the bug |
 | control-dot | `ReproLib.Outer.Inner` | no warning; app prints `Inner kept, 1 public ctor(s)` | clean (also the user-side fix) |
+| bug-plus-aot | `ReproLib.Outer+Inner` | same as bug-plus, with `PublishAot=true` (ILC) | the bug |
+| control-dot-aot | `ReproLib.Outer.Inner` | same as control-dot, with `PublishAot=true` (ILC) | clean |
 
-The legs differ only in the `typeName` string. The app publishes with `TrimMode=full` and reads the nested type by reflection, so the result shows whether the dependency was kept. `PublishAot=true` gives the same `IL2036` from ILC.
+The legs differ only in the `typeName` string. The app publishes with `TrimMode=full` and reads the nested type by reflection, so the result shows whether the dependency was kept. The two `-aot` legs publish with `PublishAot=true` and expect the same `IL2036` (from ILC) and the same app lines.
 
-CI fails a leg if its publish fails, its warning expectation differs, or the app did not run. The run is green only when the bug leg shows the bug and the control leg is clean.
+CI fails a leg if its publish fails, its warning expectation differs, or the app did not run. The run is green only when both bug legs show the bug and both control legs are clean.
 
 ## Versions
 
-.NET SDK 11.0.100, `net11.0`, `TrimMode=full`, linux-x64 on `ubuntu-latest`.
+.NET SDK 11.0.100, `net11.0`, `TrimMode=full`, linux-x64 on `ubuntu-latest`; ILLink legs and NativeAOT (`PublishAot=true`) legs.
 
 CI: (run link added after the first run)
 

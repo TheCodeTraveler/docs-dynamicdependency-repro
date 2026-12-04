@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Publishes the trimmed app once per nested-type-name form, asserts each leg and writes results/results.json.
+# Publishes the trimmed app once per nested-type-name form, with ILLink and with NativeAOT (ILC),, asserts each leg and writes results/results.json.
 set -u
 cd "$(dirname "$0")"
 rid="${RID:-$(dotnet --info | sed -n 's/^ *RID: *//p' | head -1)}"
@@ -7,10 +7,11 @@ mkdir -p results
 fail=0
 rows=""
 
-run_leg() { # name separator expectIL2036(yes|no) expectedAppLine
+run_leg() { # name separator expectIL2036(yes|no) expectedAppLine [extra publish args]
   local name="$1" sep="$2" expectWarning="$3" expectedLine="$4"
+  shift 4
   rm -rf app/obj app/bin lib/obj lib/bin "out-$name"
-  dotnet publish app/App.csproj -c Release -r "$rid" -p:NestedTypeSeparator="$sep" -o "out-$name" >"results/$name-publish.log" 2>&1
+  dotnet publish app/App.csproj -c Release -r "$rid" -p:NestedTypeSeparator="$sep" "$@" -o "out-$name" >"results/$name-publish.log" 2>&1
   local publishExit=$?
   local warned=no; grep -q "warning IL2036" "results/$name-publish.log" && warned=yes
   local appOutput="(app did not run)"
@@ -27,6 +28,8 @@ run_leg() { # name separator expectIL2036(yes|no) expectedAppLine
 
 run_leg bug-plus PLUS yes "DynamicDependency 'ReproLib.Outer+Inner': Inner was trimmed"
 run_leg control-dot DOT no "DynamicDependency 'ReproLib.Outer.Inner': Inner kept, 1 public ctor(s)"
+run_leg bug-plus-aot PLUS yes "DynamicDependency 'ReproLib.Outer+Inner': Inner was trimmed" -p:PublishAot=true
+run_leg control-dot-aot DOT no "DynamicDependency 'ReproLib.Outer.Inner': Inner kept, 1 public ctor(s)" -p:PublishAot=true
 
 summary=$'| Leg | Expected | Observed | OK |\n|---|---|---|---|\n'"$rows"
 printf '%s' "$summary" >results/summary.md
